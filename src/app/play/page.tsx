@@ -152,10 +152,19 @@ function PlayPageClient() {
 
   // 换源相关状态
   const [availableSources, setAvailableSources] = useState<SearchResult[]>([]);
+  const availableSourcesRef = useRef<SearchResult[]>([]);
+  const failedSourcesRef = useRef<Set<string>>(new Set());
+  const handleSourceChangeRef = useRef<
+    ((newSource: string, newId: string, newTitle: string) => Promise<void>) | null
+  >(null);
   const [sourceSearchLoading, setSourceSearchLoading] = useState(false);
   const [sourceSearchError, setSourceSearchError] = useState<string | null>(
     null
   );
+
+  useEffect(() => {
+    availableSourcesRef.current = availableSources;
+  }, [availableSources]);
 
   // 优选和测速开关
   const [optimizationEnabled] = useState<boolean>(() => {
@@ -258,6 +267,15 @@ function PlayPageClient() {
       if (result) {
         // 成功的结果
         newVideoInfoMap.set(sourceKey, result.testResult);
+      } else {
+        // 标记测速失败源，避免换源面板重复无谓重试且供故障自动切换跳过
+        newVideoInfoMap.set(sourceKey, {
+          quality: '检测失败',
+          loadSpeed: '未知',
+          pingTime: 0,
+          hasError: true,
+        });
+        failedSourcesRef.current.add(sourceKey);
       }
     });
 
@@ -879,6 +897,8 @@ function PlayPageClient() {
     }
   };
 
+  handleSourceChangeRef.current = handleSourceChange;
+
   useEffect(() => {
     document.addEventListener('keydown', handleKeyboardShortcuts);
     return () => {
@@ -1292,13 +1312,48 @@ function PlayPageClient() {
 
             ensureVideoSource(video, url);
 
+            let fatalNetworkRetries = 0;
+            let hasSwitchedSource = false;
+
             hls.on(Hls.Events.ERROR, function (event: any, data: any) {
               console.error('HLS Error:', event, data);
               if (data.fatal) {
                 switch (data.type) {
                   case Hls.ErrorTypes.NETWORK_ERROR:
-                    console.log('网络错误，尝试恢复...');
-                    hls.startLoad();
+                    fatalNetworkRetries += 1;
+                    if (
+                      fatalNetworkRetries >= 2 &&
+                      !hasSwitchedSource &&
+                      video.readyState < 2
+                    ) {
+                      const currentKey = `${currentSourceRef.current}-${currentIdRef.current}`;
+                      failedSourcesRef.current.add(currentKey);
+                      const nextCandidate = availableSourcesRef.current.find(
+                        (s) =>
+                          s.episodes &&
+                          s.episodes.length > 0 &&
+                          !failedSourcesRef.current.has(`${s.source}-${s.id}`)
+                      );
+                      if (nextCandidate && handleSourceChangeRef.current) {
+                        hasSwitchedSource = true;
+                        console.warn(
+                          `当前源 ${currentKey} 加载失败，自动切换至备用源: ${nextCandidate.source_name}`
+                        );
+                        hls.destroy();
+                        handleSourceChangeRef.current(
+                          nextCandidate.source,
+                          nextCandidate.id,
+                          nextCandidate.title
+                        );
+                        break;
+                      }
+                    }
+                    if (fatalNetworkRetries <= 3) {
+                      console.log('网络错误，尝试恢复...');
+                      hls.startLoad();
+                    } else {
+                      hls.destroy();
+                    }
                     break;
                   case Hls.ErrorTypes.MEDIA_ERROR:
                     console.log('媒体错误，尝试恢复...');
@@ -1618,26 +1673,26 @@ function PlayPageClient() {
                 <div
                   className={`w-3 h-3 rounded-full transition-all duration-500 ${
                     loadingStage === 'searching' || loadingStage === 'fetching'
-                      ? 'bg-green-500 scale-125'
+                      ? 'bg-[#0a5ca8] scale-125'
                       : loadingStage === 'preferring' ||
                         loadingStage === 'ready'
-                      ? 'bg-green-500'
+                      ? 'bg-[#0a5ca8]'
                       : 'bg-gray-300'
                   }`}
                 ></div>
                 <div
                   className={`w-3 h-3 rounded-full transition-all duration-500 ${
                     loadingStage === 'preferring'
-                      ? 'bg-green-500 scale-125'
+                      ? 'bg-[#0a5ca8] scale-125'
                       : loadingStage === 'ready'
-                      ? 'bg-green-500'
+                      ? 'bg-[#0a5ca8]'
                       : 'bg-gray-300'
                   }`}
                 ></div>
                 <div
                   className={`w-3 h-3 rounded-full transition-all duration-500 ${
                     loadingStage === 'ready'
-                      ? 'bg-green-500 scale-125'
+                      ? 'bg-[#0a5ca8] scale-125'
                       : 'bg-gray-300'
                   }`}
                 ></div>
@@ -1903,7 +1958,7 @@ function PlayPageClient() {
               {/* 关键信息行 */}
               <div className='flex flex-wrap items-center gap-3 text-base mb-4 opacity-80 flex-shrink-0'>
                 {detail?.class && (
-                  <span className='text-green-600 font-semibold'>
+                  <span className='text-[#0a5ca8] font-semibold'>
                     {detail.class}
                   </span>
                 )}

@@ -29,15 +29,29 @@ export function getImageProxyUrl(): string | null {
 }
 
 /**
- * 处理图片 URL，如果设置了图片代理则使用代理
+ * 处理图片 URL：优先使用用户/站点代理；未配置时自动将豆瓣防盗链图片及 HTTP 图片走站内 /api/image-proxy
  */
 export function processImageUrl(originalUrl: string): string {
   if (!originalUrl) return originalUrl;
 
-  const proxyUrl = getImageProxyUrl();
-  if (!proxyUrl) return originalUrl;
+  const trimmed = originalUrl.trim();
+  if (trimmed.startsWith('/') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
 
-  return `${proxyUrl}${encodeURIComponent(originalUrl)}`;
+  const proxyUrl = getImageProxyUrl();
+  if (proxyUrl) {
+    return `${proxyUrl}${encodeURIComponent(trimmed)}`;
+  }
+
+  if (
+    /doubanio\.com/i.test(trimmed) ||
+    trimmed.startsWith('http://')
+  ) {
+    return `/api/image-proxy?url=${encodeURIComponent(trimmed)}`;
+  }
+
+  return trimmed;
 }
 
 /**
@@ -122,17 +136,30 @@ export async function getVideoResolutionFromM3u8(m3u8Url: string): Promise<{
       // 固定使用hls.js加载
       const hls = new Hls();
 
-      // 设置超时处理
-      const timeout = setTimeout(() => {
+      // 设置超时处理（适当放宽至 6.5 秒，避免正常高清源被误判超时）
+      let resolved = false;
+      let metadataGraceTimer: ReturnType<typeof setTimeout> | null = null;
+      const cleanup = () => {
+        clearTimeout(timeout);
+        if (metadataGraceTimer) {
+          clearTimeout(metadataGraceTimer);
+          metadataGraceTimer = null;
+        }
         hls.destroy();
         video.remove();
+      };
+
+      const timeout = setTimeout(() => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
         reject(new Error('Timeout loading video metadata'));
-      }, 4000);
+      }, 6500);
 
       video.onerror = () => {
-        clearTimeout(timeout);
-        hls.destroy();
-        video.remove();
+        if (resolved) return;
+        resolved = true;
+        cleanup();
         reject(new Error('Failed to load video metadata'));
       };
 
@@ -143,17 +170,16 @@ export async function getVideoResolutionFromM3u8(m3u8Url: string): Promise<{
       let fragmentStartTime = 0;
 
       // 检查是否可以返回结果
-      const checkAndResolve = () => {
+      const checkAndResolve = (forceOnMetadata = false) => {
+        if (resolved) return;
         if (
           hasMetadataLoaded &&
-          (hasSpeedCalculated || actualLoadSpeed !== '未知')
+          (hasSpeedCalculated || actualLoadSpeed !== '未知' || forceOnMetadata)
         ) {
-          clearTimeout(timeout);
+          resolved = true;
           const width = video.videoWidth;
+          cleanup();
           if (width && width > 0) {
-            hls.destroy();
-            video.remove();
-
             // 根据视频宽度判断视频质量等级，使用经典分辨率的宽度作为分割点
             const quality =
               width >= 3840
@@ -222,19 +248,22 @@ export async function getVideoResolutionFromM3u8(m3u8Url: string): Promise<{
 
       // 监听hls.js错误
       hls.on(Hls.Events.ERROR, (event: any, data: any) => {
-        console.error('HLS错误:', data);
-        if (data.fatal) {
-          clearTimeout(timeout);
-          hls.destroy();
-          video.remove();
+        if (data.fatal && !resolved) {
+          resolved = true;
+          cleanup();
           reject(new Error(`HLS播放失败: ${data.type}`));
         }
       });
 
-      // 监听视频元数据加载完成
+      // 监听视频元数据加载完成（若分片测速稍慢，600ms 后仍直接返回有效分辨率避免误判失败）
       video.onloadedmetadata = () => {
         hasMetadataLoaded = true;
-        checkAndResolve(); // 尝试返回结果
+        checkAndResolve(false);
+        if (!resolved) {
+          metadataGraceTimer = setTimeout(() => {
+            checkAndResolve(true);
+          }, 600);
+        }
       };
     });
   } catch (error) {

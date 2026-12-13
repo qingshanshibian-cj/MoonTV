@@ -15,6 +15,32 @@ interface ApiSearchItem {
   type_name?: string;
 }
 
+function normalizeSearchText(input: string): string {
+  return (input || '')
+    .toLowerCase()
+    .replace(/[\s\-_:：·•.,，。!！?？'""「」《》【】()（）]/g, '');
+}
+
+function isTitleRelevantToQuery(title: string, query: string): boolean {
+  const normQuery = normalizeSearchText(query);
+  if (!normQuery) return true;
+  const normTitle = normalizeSearchText(title);
+  if (!normTitle) return false;
+  if (normTitle.includes(normQuery)) return true;
+
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => normalizeSearchText(t))
+    .filter((t) => t.length > 0);
+  if (tokens.length > 1 && tokens.every((t) => normTitle.includes(t))) {
+    return true;
+  }
+
+  return false;
+}
+
 export async function searchFromApi(
   apiSite: ApiSite,
   query: string
@@ -181,7 +207,15 @@ export async function searchFromApi(
       });
     }
 
-    return results;
+    // 过滤无关垃圾结果（部分资源站会忽略 wd 参数返回全量/体育直播/无关短剧）及无有效播放地址条目
+    const filteredResults = results.filter(
+      (item: SearchResult) =>
+        item.episodes &&
+        item.episodes.length > 0 &&
+        isTitleRelevantToQuery(item.title, query)
+    );
+
+    return filteredResults;
   } catch (error) {
     return [];
   }

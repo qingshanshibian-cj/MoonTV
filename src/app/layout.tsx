@@ -17,24 +17,29 @@ const inter = Inter({ subsets: ['latin'] });
 
 // 动态生成 metadata，支持配置更新后的标题变化
 export async function generateMetadata(): Promise<Metadata> {
-  let siteName = process.env.SITE_NAME || 'MoonTV';
+  let siteName =
+    process.env.SITE_NAME && process.env.SITE_NAME !== 'MoonTV'
+      ? process.env.SITE_NAME
+      : '浮世青衫的影视空间';
   if (
     process.env.NEXT_PUBLIC_STORAGE_TYPE !== 'd1' &&
     process.env.NEXT_PUBLIC_STORAGE_TYPE !== 'upstash'
   ) {
     const config = await getConfig();
-    siteName = config.SiteConfig.SiteName;
+    if (config.SiteConfig.SiteName && config.SiteConfig.SiteName !== 'MoonTV') {
+      siteName = config.SiteConfig.SiteName;
+    }
   }
 
   return {
     title: siteName,
-    description: '影视聚合',
+    description: '浮世青衫的影视空间 - 在线影视聚合',
     manifest: '/manifest.json',
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#07365f',
   viewportFit: 'cover',
 };
 
@@ -43,7 +48,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let siteName = process.env.SITE_NAME || 'MoonTV';
+  let siteName =
+    process.env.SITE_NAME && process.env.SITE_NAME !== 'MoonTV'
+      ? process.env.SITE_NAME
+      : '浮世青衫的影视空间';
   let announcement =
     process.env.ANNOUNCEMENT ||
     '本网站仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。';
@@ -104,12 +112,12 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.className} min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200`}
+        className={`${inter.className} min-h-screen bg-[#f7fafc] text-[#14212f] dark:bg-[#062036] dark:text-[#e5f6ff]`}
       >
         <ThemeProvider
           attribute='class'
-          defaultTheme='system'
-          enableSystem
+          defaultTheme='light'
+          enableSystem={false}
           disableTransitionOnChange
         >
           <SiteProvider siteName={siteName} announcement={announcement}>

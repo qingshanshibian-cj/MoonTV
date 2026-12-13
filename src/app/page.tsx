@@ -366,7 +366,7 @@ function HomeClient() {
         >
           <div className='w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900 transform transition-all duration-300 hover:shadow-2xl'>
             <div className='flex justify-between items-start mb-4'>
-              <h3 className='text-2xl font-bold tracking-tight text-gray-800 dark:text-white border-b border-green-500 pb-1'>
+              <h3 className='text-2xl font-bold tracking-tight text-[#062036] dark:text-white border-b-2 border-[#0a5ca8] dark:border-[#28b7ff] pb-1'>
                 提示
               </h3>
               <button
@@ -376,8 +376,8 @@ function HomeClient() {
               ></button>
             </div>
             <div className='mb-6'>
-              <div className='relative overflow-hidden rounded-lg mb-4 bg-green-50 dark:bg-green-900/20'>
-                <div className='absolute inset-y-0 left-0 w-1.5 bg-green-500 dark:bg-green-400'></div>
+              <div className='relative overflow-hidden rounded-lg mb-4 bg-[#e6f3ff] dark:bg-[#08263f]/90'>
+                <div className='absolute inset-y-0 left-0 w-1.5 bg-[#0a5ca8] dark:bg-[#28b7ff]'></div>
                 <p className='ml-4 text-gray-600 dark:text-gray-300 leading-relaxed'>
                   {announcement}
                 </p>
@@ -385,7 +385,7 @@ function HomeClient() {
             </div>
             <button
               onClick={() => handleCloseAnnouncement(announcement)}
-              className='w-full rounded-lg bg-gradient-to-r from-green-600 to-green-700 px-4 py-3 text-white font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-800 dark:from-green-600 dark:to-green-700 dark:hover:from-green-700 dark:hover:to-green-800 transition-all duration-300 transform hover:-translate-y-0.5'
+              className='w-full rounded-lg bg-[#ffcf3a] hover:bg-[#ffe27a] px-4 py-3 text-[#062036] font-bold shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5'
             >
               我知道了
             </button>

@@ -4,103 +4,136 @@
 
 @layer utilities {
   .scrollbar-hide {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   .scrollbar-hide::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
+    display: none;
   }
 }
 
 :root {
-  --foreground-rgb: 255, 255, 255;
+  --cj-background: #f7fafc;
+  --cj-foreground: #14212f;
+  --cj-brand: #0a5ca8;
+  --cj-brand-dark: #07365f;
+  --cj-navy: #08263f;
+  --cj-navy-deep: #062036;
+  --cj-brand-soft: #e6f3ff;
+  --cj-cyan: #28b7ff;
+  --cj-gold: #ffcf3a;
+  --cj-line: #dbe5ee;
+  --foreground-rgb: 20, 33, 47;
 }
 
-html,
-body {
-  height: 100%;
+html.dark {
+  --foreground-rgb: 229, 246, 255;
+}
+
+/* 修复深色模式滚动时底部露出浅色条 Bug：使用 min-height 而非固定 height: 100% */
+html {
+  min-height: 100%;
   overflow-x: hidden;
-  /* 阻止 iOS Safari 拉动回弹 */
   overscroll-behavior: none;
+  background-color: #f7fafc;
+}
+
+html.dark {
+  background-color: #062036;
 }
 
 body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  font-family: Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC',
+    sans-serif;
   color: rgb(var(--foreground-rgb));
 }
 
+/* cj-online.uk 浅色模式：冰白画布 + 36px 工业蓝图网格 + 顶部柔和深蓝微光 */
 html:not(.dark) body {
-  background: linear-gradient(
-    180deg,
-    #e6f3fb 0%,
-    #eaf3f7 18%,
-    #f7f7f3 38%,
-    #e9ecef 60%,
-    #dbe3ea 80%,
-    #d3dde6 100%
-  );
+  background-color: #f7fafc;
+  background-image: linear-gradient(
+      rgba(10, 92, 168, 0.05) 1px,
+      transparent 0
+    ),
+    linear-gradient(90deg, rgba(10, 92, 168, 0.05) 1px, transparent 0),
+    linear-gradient(180deg, #e8f2fa 0%, #f7fafc 220px, #f4f8fb 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
   background-attachment: fixed;
 }
 
-/* 自定义滚动条样式 */
+/* cj-online.uk 深色模式：深海蓝 Hero 基底 + 36px 亮青工业网格 */
+html.dark body {
+  background-color: #062036;
+  background-image: linear-gradient(
+      rgba(120, 213, 255, 0.055) 1px,
+      transparent 0
+    ),
+    linear-gradient(90deg, rgba(120, 213, 255, 0.055) 1px, transparent 0),
+    linear-gradient(135deg, #062036 0%, #08263f 55%, #0a3c6b 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* 自定义细滚动条（对齐 cj-online.uk #8fc3eb 配色） */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(31, 41, 55, 0.1);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(75, 85, 99, 0.3);
-  border-radius: 4px;
+  background: rgba(143, 195, 235, 0.55);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.5);
+  background: #0a5ca8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(120, 213, 255, 0.3);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #28b7ff;
+}
+
+@media (max-width: 767px) {
+  html,
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* 视频卡片悬停效果 */
 .video-card-hover {
-  transition: transform 0.3s ease;
+  transition: transform 0.25s ease;
 }
 
 .video-card-hover:hover {
-  transform: scale(1.05);
+  transform: translateY(-2px);
 }
 
 /* 渐变遮罩 */
 .gradient-overlay {
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.8) 100%
+    rgba(6, 32, 54, 0) 0%,
+    rgba(6, 32, 54, 0.85) 100%
   );
-}
-
-/* 隐藏移动端（<768px）垂直滚动条 */
-@media (max-width: 767px) {
-  html,
-  body {
-    -ms-overflow-style: none; /* IE & Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none; /* Chrome Safari */
-  }
-}
-
-/* 隐藏所有滚动条（兼容 WebKit、Firefox、IE/Edge） */
-* {
-  -ms-overflow-style: none; /* IE & Edge */
-  scrollbar-width: none; /* Firefox */
-}
-
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
 }
 
 /* View Transitions API 动画 */
@@ -124,25 +157,19 @@ html:not(.dark) body {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.8s;
+  animation-duration: 0.65s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   animation-fill-mode: both;
 }
 
-/*
-  切换时，旧的视图不应该有动画，它应该在下面，等待被新的视图覆盖。
-  这可以防止在动画完成前，页面底部提前变色。
-*/
 ::view-transition-old(root) {
   animation: none;
 }
 
-/* 从浅色到深色：新内容（深色）从顶部滑入 */
 html.dark::view-transition-new(root) {
   animation-name: slide-from-top;
 }
 
-/* 从深色到浅色：新内容（浅色）从底部滑入 */
 html:not(.dark)::view-transition-new(root) {
   animation-name: slide-from-bottom;
 }
@@ -154,10 +181,10 @@ div[data-media-provider] video {
 }
 
 .art-poster {
-  background-size: contain !important; /* 使图片完整展示 */
-  background-position: center center !important; /* 居中显示 */
-  background-repeat: no-repeat !important; /* 防止重复 */
-  background-color: #000 !important; /* 其余区域填充为黑色 */
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-color: #062036 !important;
 }
 
 /* 隐藏移动端竖屏时的 pip 按钮 */

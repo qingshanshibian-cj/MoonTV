@@ -2,68 +2,28 @@
 
 'use client';
 
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { Film } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
-import { checkForUpdates, CURRENT_VERSION, UpdateStatus } from '@/lib/version';
+import { CURRENT_VERSION } from '@/lib/version';
 
 import { useSite } from '@/components/SiteProvider';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-// 版本显示组件
+// 版本与主站链接组件
 function VersionDisplay() {
-  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
-  const [isChecking, setIsChecking] = useState(true);
-
-  useEffect(() => {
-    const checkUpdate = async () => {
-      try {
-        const status = await checkForUpdates();
-        setUpdateStatus(status);
-      } catch (_) {
-        // do nothing
-      } finally {
-        setIsChecking(false);
-      }
-    };
-
-    checkUpdate();
-  }, []);
-
   return (
-    <button
-      onClick={() =>
-        window.open('https://github.com/senshinya/MoonTV', '_blank')
-      }
-      className='absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 transition-colors cursor-pointer'
+    <a
+      href='https://www.cj-online.uk/'
+      target='_blank'
+      rel='noopener noreferrer'
+      className='absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 text-xs text-[#5a6c7f] hover:text-[#0a5ca8] dark:text-[#9fb8cf] dark:hover:text-[#78d5ff] transition-colors'
     >
+      <span>浮世青衫主站 cj-online.uk</span>
+      <span className='opacity-50'>·</span>
       <span className='font-mono'>v{CURRENT_VERSION}</span>
-      {!isChecking && updateStatus !== UpdateStatus.FETCH_FAILED && (
-        <div
-          className={`flex items-center gap-1.5 ${
-            updateStatus === UpdateStatus.HAS_UPDATE
-              ? 'text-yellow-600 dark:text-yellow-400'
-              : updateStatus === UpdateStatus.NO_UPDATE
-              ? 'text-green-600 dark:text-green-400'
-              : ''
-          }`}
-        >
-          {updateStatus === UpdateStatus.HAS_UPDATE && (
-            <>
-              <AlertCircle className='w-3.5 h-3.5' />
-              <span className='font-semibold text-xs'>有新版本</span>
-            </>
-          )}
-          {updateStatus === UpdateStatus.NO_UPDATE && (
-            <>
-              <CheckCircle className='w-3.5 h-3.5' />
-              <span className='font-semibold text-xs'>已是最新</span>
-            </>
-          )}
-        </div>
-      )}
-    </button>
+    </a>
   );
 }
 
@@ -150,15 +110,39 @@ function LoginPageClient() {
   };
 
   return (
-    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden'>
-      <div className='absolute top-4 right-4'>
+    <div className='relative min-h-screen flex items-center justify-center px-4 pt-10 overflow-hidden'>
+      {/* 顶部深海蓝品牌通栏 */}
+      <div className='fixed top-0 left-0 right-0 h-9 bg-[#07365f] border-b border-[#78d5ff]/25 text-white z-30 flex items-center justify-between px-4 sm:px-6 text-xs'>
+        <div className='flex items-center gap-2 text-[#e5f6ff] font-medium truncate'>
+          <span className='w-2 h-2 rounded-full bg-[#ffcf3a] flex-shrink-0' />
+          <span>浮世青衫 · 影视空间访问验证</span>
+        </div>
+        <a
+          href='https://www.cj-online.uk/'
+          target='_blank'
+          rel='noopener noreferrer'
+          className='text-[#ffcf3a] hover:underline font-semibold whitespace-nowrap'
+        >
+          主站 cj-online.uk ↗
+        </a>
+      </div>
+
+      <div className='absolute top-12 right-4 z-20'>
         <ThemeToggle />
       </div>
-      <div className='relative z-10 w-full max-w-md rounded-3xl bg-gradient-to-b from-white/90 via-white/70 to-white/40 dark:from-zinc-900/90 dark:via-zinc-900/70 dark:to-zinc-900/40 backdrop-blur-xl shadow-2xl p-10 dark:border dark:border-zinc-800'>
-        <h1 className='text-green-600 tracking-tight text-center text-3xl font-extrabold mb-8 bg-clip-text drop-shadow-sm'>
-          {siteName}
-        </h1>
-        <form onSubmit={handleSubmit} className='space-y-8'>
+      <div className='relative z-10 w-full max-w-md rounded-xl bg-white/95 dark:bg-[#08263f]/95 backdrop-blur-md shadow-2xl p-8 sm:p-10 border border-[#dbe5ee] border-t-4 border-t-[#0a5ca8] dark:border-[#78d5ff]/25 dark:border-t-[#28b7ff]'>
+        <div className='flex flex-col items-center mb-8'>
+          <span className='w-12 h-12 rounded-full bg-gradient-to-br from-[#ffcf3a] to-[#f5b301] text-[#062036] flex items-center justify-center shadow-[0_4px_14px_rgba(255,207,58,0.4)] ring-4 ring-[#ffcf3a]/25 mb-3'>
+            <Film className='w-6 h-6' />
+          </span>
+          <h1 className='text-[#062036] dark:text-white tracking-tight text-center text-2xl font-extrabold'>
+            {siteName}
+          </h1>
+          <span className='mt-1.5 inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#dff7ff] text-[#062036] border border-[#28b7ff] dark:bg-[#28b7ff]/15 dark:text-[#78d5ff] dark:border-[#78d5ff]/40'>
+            CJ-ONLINE · 私人影视库
+          </span>
+        </div>
+        <form onSubmit={handleSubmit} className='space-y-6'>
           {shouldAskUsername && (
             <div>
               <label htmlFor='username' className='sr-only'>
@@ -168,7 +152,7 @@ function LoginPageClient() {
                 id='username'
                 type='text'
                 autoComplete='username'
-                className='block w-full rounded-lg border-0 py-3 px-4 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-white/60 dark:ring-white/20 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:ring-2 focus:ring-green-500 focus:outline-none sm:text-base bg-white/60 dark:bg-zinc-800/60 backdrop-blur'
+                className='block w-full rounded-lg border border-[#cddbe8] py-3 px-4 text-[#14212f] dark:text-white shadow-sm placeholder:text-[#7b8da0] dark:placeholder:text-[#9fb8cf] focus:border-[#0a5ca8] focus:ring-2 focus:ring-[#0a5ca8]/25 dark:focus:border-[#28b7ff] dark:focus:ring-[#28b7ff]/25 focus:outline-none sm:text-base bg-[#f7fafc] dark:bg-[#062036]/80 dark:border-[#78d5ff]/25'
                 placeholder='输入用户名'
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -184,7 +168,7 @@ function LoginPageClient() {
               id='password'
               type='password'
               autoComplete='current-password'
-              className='block w-full rounded-lg border-0 py-3 px-4 text-gray-900 dark:text-gray-100 shadow-sm ring-1 ring-white/60 dark:ring-white/20 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:ring-2 focus:ring-green-500 focus:outline-none sm:text-base bg-white/60 dark:bg-zinc-800/60 backdrop-blur'
+              className='block w-full rounded-lg border border-[#cddbe8] py-3 px-4 text-[#14212f] dark:text-white shadow-sm placeholder:text-[#7b8da0] dark:placeholder:text-[#9fb8cf] focus:border-[#0a5ca8] focus:ring-2 focus:ring-[#0a5ca8]/25 dark:focus:border-[#28b7ff] dark:focus:ring-[#28b7ff]/25 focus:outline-none sm:text-base bg-[#f7fafc] dark:bg-[#062036]/80 dark:border-[#78d5ff]/25'
               placeholder='输入访问密码'
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -197,12 +181,12 @@ function LoginPageClient() {
 
           {/* 登录 / 注册按钮 */}
           {shouldAskUsername && enableRegister ? (
-            <div className='flex gap-4'>
+            <div className='flex gap-3'>
               <button
                 type='button'
                 onClick={handleRegister}
                 disabled={!password || !username || loading}
-                className='flex-1 inline-flex justify-center rounded-lg bg-blue-600 py-3 text-base font-semibold text-white shadow-lg transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
+                className='flex-1 inline-flex justify-center rounded-lg bg-[#0a5ca8] py-3 text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-[#07365f] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 {loading ? '注册中...' : '注册'}
               </button>
@@ -211,7 +195,7 @@ function LoginPageClient() {
                 disabled={
                   !password || loading || (shouldAskUsername && !username)
                 }
-                className='flex-1 inline-flex justify-center rounded-lg bg-green-600 py-3 text-base font-semibold text-white shadow-lg transition-all duration-200 hover:from-green-600 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
+                className='flex-1 inline-flex justify-center rounded-lg bg-[#ffcf3a] py-3 text-base font-extrabold text-[#062036] shadow-md transition-all duration-200 hover:bg-[#ffe27a] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 {loading ? '登录中...' : '登录'}
               </button>
@@ -222,9 +206,9 @@ function LoginPageClient() {
               disabled={
                 !password || loading || (shouldAskUsername && !username)
               }
-              className='inline-flex w-full justify-center rounded-lg bg-green-600 py-3 text-base font-semibold text-white shadow-lg transition-all duration-200 hover:from-green-600 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
+              className='inline-flex w-full justify-center rounded-lg bg-[#ffcf3a] py-3 text-base font-extrabold text-[#062036] shadow-lg ring-4 ring-[#ffcf3a]/25 transition-all duration-200 hover:bg-[#ffe27a] disabled:cursor-not-allowed disabled:opacity-50'
             >
-              {loading ? '登录中...' : '登录'}
+              {loading ? '登录中...' : '进入影视空间'}
             </button>
           )}
         </form>

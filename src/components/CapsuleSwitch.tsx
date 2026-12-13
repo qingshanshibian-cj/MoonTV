@@ -62,14 +62,14 @@ const CapsuleSwitch: React.FC<CapsuleSwitchProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative inline-flex bg-gray-300/80 rounded-full p-1 dark:bg-gray-700 ${
+      className={`relative inline-flex bg-[#edf3f8] border border-[#dbe5ee] rounded-lg p-1 dark:bg-[#08263f]/90 dark:border-[#78d5ff]/25 ${
         className || ''
       }`}
     >
-      {/* 滑动的白色背景指示器 */}
+      {/* 滑动的品牌蓝指示器 */}
       {indicatorStyle.width > 0 && (
         <div
-          className='absolute top-1 bottom-1 bg-white dark:bg-gray-500 rounded-full shadow-sm transition-all duration-300 ease-out'
+          className='absolute top-1 bottom-1 bg-[#0a5ca8] dark:bg-[#28b7ff] rounded-md shadow-sm transition-all duration-300 ease-out'
           style={{
             left: `${indicatorStyle.left}px`,
             width: `${indicatorStyle.width}px`,
@@ -86,10 +86,10 @@ const CapsuleSwitch: React.FC<CapsuleSwitchProps> = ({
               buttonRefs.current[index] = el;
             }}
             onClick={() => onChange(opt.value)}
-            className={`relative z-10 w-16 px-3 py-1 text-xs sm:w-20 sm:py-2 sm:text-sm rounded-full font-medium transition-all duration-200 cursor-pointer ${
+            className={`relative z-10 min-w-[76px] px-4 py-1.5 text-xs sm:min-w-[88px] sm:py-2 sm:text-sm rounded-md font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
               isActive
-                ? 'text-gray-900 dark:text-gray-100'
-                : 'text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
+                ? 'text-white dark:text-[#062036]'
+                : 'text-[#33485f] hover:text-[#0a5ca8] dark:text-[#c9d8e6] dark:hover:text-[#78d5ff]'
             }`}
           >
             {opt.label}

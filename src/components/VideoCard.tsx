@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { CheckCircle, Heart, Link, PlayCircleIcon } from 'lucide-react';
+import { CheckCircle, Film, Heart, Link, PlayCircleIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -58,6 +58,7 @@ export default function VideoCard({
   const router = useRouter();
   const [favorited, setFavorited] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const isAggregate = from === 'search' && !!items?.length;
 
@@ -273,29 +274,42 @@ export default function VideoCard({
       onClick={handleClick}
     >
       {/* 海报容器 */}
-      <div className='relative aspect-[2/3] overflow-hidden rounded-lg'>
+      <div className='relative aspect-[2/3] overflow-hidden rounded-lg border border-[#dbe5ee] dark:border-[#78d5ff]/20 bg-[#edf3f8] dark:bg-[#08263f] shadow-sm group-hover:shadow-md transition-shadow'>
         {/* 骨架屏 */}
-        {!isLoading && <ImagePlaceholder aspectRatio='aspect-[2/3]' />}
-        {/* 图片 */}
-        <Image
-          src={processImageUrl(actualPoster)}
-          alt={actualTitle}
-          fill
-          className='object-cover'
-          referrerPolicy='no-referrer'
-          onLoadingComplete={() => setIsLoading(true)}
-        />
+        {!isLoading && !imgError && <ImagePlaceholder aspectRatio='aspect-[2/3]' />}
+        {/* 图片或优雅降级封面 */}
+        {actualPoster && !imgError ? (
+          <Image
+            src={processImageUrl(actualPoster)}
+            alt={actualTitle}
+            fill
+            className='object-cover'
+            referrerPolicy='no-referrer'
+            onLoadingComplete={() => setIsLoading(true)}
+            onError={() => {
+              setImgError(true);
+              setIsLoading(true);
+            }}
+          />
+        ) : (
+          <div className='absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-b from-[#08263f] to-[#0a5ca8] text-[#e5f6ff]'>
+            <Film className='w-8 h-8 text-[#ffcf3a] opacity-85 mb-2' />
+            <span className='text-xs font-semibold line-clamp-2 opacity-90'>
+              {actualTitle}
+            </span>
+          </div>
+        )}
 
         {/* 悬浮遮罩 */}
-        <div className='absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100' />
+        <div className='absolute inset-0 bg-gradient-to-t from-[#062036]/85 via-[#062036]/20 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100' />
 
         {/* 播放按钮 */}
         {config.showPlayButton && (
           <div className='absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 ease-in-out delay-75 group-hover:opacity-100 group-hover:scale-100'>
             <PlayCircleIcon
               size={50}
-              strokeWidth={0.8}
-              className='text-white fill-transparent transition-all duration-300 ease-out hover:fill-green-500 hover:scale-[1.1]'
+              strokeWidth={1.1}
+              className='text-[#ffcf3a] fill-[#062036]/55 transition-all duration-300 ease-out hover:fill-[#ffcf3a] hover:text-[#062036] hover:scale-[1.1]'
             />
           </div>
         )}
@@ -307,7 +321,7 @@ export default function VideoCard({
               <CheckCircle
                 onClick={handleDeleteRecord}
                 size={20}
-                className='text-white transition-all duration-300 ease-out hover:stroke-green-500 hover:scale-[1.1]'
+                className='text-white transition-all duration-300 ease-out hover:stroke-[#ffcf3a] hover:scale-[1.1]'
               />
             )}
             {config.showHeart && (
@@ -316,7 +330,7 @@ export default function VideoCard({
                 size={20}
                 className={`transition-all duration-300 ease-out ${
                   favorited
-                    ? 'fill-red-600 stroke-red-600'
+                    ? 'fill-red-500 stroke-red-500'
                     : 'fill-transparent stroke-white hover:stroke-red-400'
                 } hover:scale-[1.1]`}
               />
@@ -324,15 +338,15 @@ export default function VideoCard({
           </div>
         )}
 
-        {/* 徽章 */}
+        {/* 评分徽章（主站工业金高对比度） */}
         {config.showRating && rate && (
-          <div className='absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ease-out group-hover:scale-110'>
+          <div className='absolute top-2 right-2 bg-[#ffcf3a] text-[#062036] text-xs font-extrabold w-7 h-7 rounded-full flex items-center justify-center shadow-md ring-2 ring-[#062036]/15 transition-all duration-300 ease-out group-hover:scale-110'>
             {rate}
           </div>
         )}
 
         {actualEpisodes && actualEpisodes > 1 && (
-          <div className='absolute top-2 right-2 bg-green-500 text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md transition-all duration-300 ease-out group-hover:scale-110'>
+          <div className='absolute top-2 right-2 bg-[#0a5ca8] text-white text-xs font-bold px-2 py-0.5 rounded-md shadow-md transition-all duration-300 ease-out group-hover:scale-110'>
             {currentEpisode
               ? `${currentEpisode}/${actualEpisodes}`
               : actualEpisodes}
@@ -348,8 +362,8 @@ export default function VideoCard({
             onClick={(e) => e.stopPropagation()}
             className='absolute top-2 left-2 opacity-0 -translate-x-2 transition-all duration-300 ease-in-out delay-100 group-hover:opacity-100 group-hover:translate-x-0'
           >
-            <div className='bg-green-500 text-white text-xs font-bold w-7 h-7 rounded-full flex items-center justify-center shadow-md hover:bg-green-600 hover:scale-[1.1] transition-all duration-300 ease-out'>
-              <Link size={16} />
+            <div className='bg-[#0a5ca8] text-white text-xs font-bold w-7 h-7 rounded-full flex items-center justify-center shadow-md hover:bg-[#07365f] hover:scale-[1.1] transition-all duration-300 ease-out'>
+              <Link size={15} />
             </div>
           </a>
         )}
@@ -357,9 +371,9 @@ export default function VideoCard({
 
       {/* 进度条 */}
       {config.showProgress && progress !== undefined && (
-        <div className='mt-1 h-1 w-full bg-gray-200 rounded-full overflow-hidden'>
+        <div className='mt-1.5 h-1 w-full bg-[#dbe5ee] dark:bg-white/15 rounded-full overflow-hidden'>
           <div
-            className='h-full bg-green-500 transition-all duration-500 ease-out'
+            className='h-full bg-[#0a5ca8] dark:bg-[#28b7ff] transition-all duration-500 ease-out'
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -368,18 +382,18 @@ export default function VideoCard({
       {/* 标题与来源 */}
       <div className='mt-2 text-center'>
         <div className='relative'>
-          <span className='block text-sm font-semibold truncate text-gray-900 dark:text-gray-100 transition-colors duration-300 ease-in-out group-hover:text-green-600 dark:group-hover:text-green-400 peer'>
+          <span className='block text-sm font-semibold truncate text-[#112236] dark:text-[#e5f6ff] transition-colors duration-300 ease-in-out group-hover:text-[#0a5ca8] dark:group-hover:text-[#78d5ff] peer'>
             {actualTitle}
           </span>
           {/* 自定义 tooltip */}
-          <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all duration-200 ease-out delay-100 whitespace-nowrap pointer-events-none'>
+          <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-[#08263f] text-white text-xs rounded-md shadow-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all duration-200 ease-out delay-100 whitespace-nowrap pointer-events-none'>
             {actualTitle}
-            <div className='absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800'></div>
+            <div className='absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-[#08263f]'></div>
           </div>
         </div>
         {config.showSourceName && source_name && (
-          <span className='block text-xs text-gray-500 dark:text-gray-400 mt-1'>
-            <span className='inline-block border rounded px-2 py-0.5 border-gray-500/60 dark:border-gray-400/60 transition-all duration-300 ease-in-out group-hover:border-green-500/60 group-hover:text-green-600 dark:group-hover:text-green-400'>
+          <span className='block text-xs text-[#5a6c7f] dark:text-[#9fb8cf] mt-1'>
+            <span className='inline-block border rounded px-2 py-0.5 border-[#cddbe8] bg-white/80 dark:bg-[#08263f]/70 dark:border-[#78d5ff]/25 transition-all duration-300 ease-in-out group-hover:border-[#0a5ca8] group-hover:text-[#0a5ca8] dark:group-hover:border-[#28b7ff] dark:group-hover:text-[#78d5ff]'>
               {source_name}
             </span>
           </span>

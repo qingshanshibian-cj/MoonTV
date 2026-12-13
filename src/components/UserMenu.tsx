@@ -42,9 +42,18 @@ export const UserMenu: React.FC = () => {
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [isChecking, setIsChecking] = useState(true);
 
-  // 确保组件已挂载
+  // 确保组件已挂载 + 支持按 Escape 关闭设置/菜单弹窗
   useEffect(() => {
     setMounted(true);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSettingsOpen(false);
+        setIsChangePasswordOpen(false);
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   // 获取认证信息和存储类型
@@ -403,11 +412,13 @@ export const UserMenu: React.FC = () => {
           {/* 版本信息 */}
           <button
             onClick={() =>
-              window.open('https://github.com/senshinya/MoonTV', '_blank')
+              window.open('https://www.cj-online.uk/', '_blank')
             }
-            className='w-full px-3 py-2 text-center flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-xs'
+            className='w-full px-3 py-2 text-center flex items-center justify-center text-[#5a6c7f] dark:text-[#9fb8cf] hover:bg-[#edf6ff] dark:hover:bg-[#28b7ff]/10 transition-colors text-xs'
           >
             <div className='flex items-center gap-1'>
+              <span>cj-online.uk</span>
+              <span className='opacity-50'>·</span>
               <span className='font-mono'>v{CURRENT_VERSION}</span>
               {!isChecking &&
                 updateStatus &&
@@ -438,8 +449,8 @@ export const UserMenu: React.FC = () => {
         onClick={handleCloseSettings}
       />
 
-      {/* 设置面板 */}
-      <div className='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-gray-900 rounded-xl shadow-xl z-[1001] p-6'>
+      {/* 设置面板（限制最大高度可滚动，防止短屏/移动端顶部裁切） */}
+      <div className='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto bg-white dark:bg-[#08263f] border border-[#dbe5ee] dark:border-[#78d5ff]/25 rounded-xl shadow-2xl z-[1001] p-5 sm:p-6'>
         {/* 标题栏 */}
         <div className='flex items-center justify-between mb-6'>
           <div className='flex items-center gap-3'>
@@ -483,7 +494,7 @@ export const UserMenu: React.FC = () => {
                   checked={defaultAggregateSearch}
                   onChange={(e) => handleAggregateToggle(e.target.checked)}
                 />
-                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-500 transition-colors dark:bg-gray-600'></div>
+                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-[#0a5ca8] dark:peer-checked:bg-[#28b7ff] transition-colors dark:bg-gray-600'></div>
                 <div className='absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5'></div>
               </div>
             </label>
@@ -507,7 +518,7 @@ export const UserMenu: React.FC = () => {
                   checked={enableOptimization}
                   onChange={(e) => handleOptimizationToggle(e.target.checked)}
                 />
-                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-500 transition-colors dark:bg-gray-600'></div>
+                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-[#0a5ca8] dark:peer-checked:bg-[#28b7ff] transition-colors dark:bg-gray-600'></div>
                 <div className='absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5'></div>
               </div>
             </label>
@@ -534,7 +545,7 @@ export const UserMenu: React.FC = () => {
                   checked={enableDoubanProxy}
                   onChange={(e) => handleDoubanProxyToggle(e.target.checked)}
                 />
-                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-500 transition-colors dark:bg-gray-600'></div>
+                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-[#0a5ca8] dark:peer-checked:bg-[#28b7ff] transition-colors dark:bg-gray-600'></div>
                 <div className='absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5'></div>
               </div>
             </label>
@@ -585,7 +596,7 @@ export const UserMenu: React.FC = () => {
                   checked={enableImageProxy}
                   onChange={(e) => handleImageProxyToggle(e.target.checked)}
                 />
-                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-green-500 transition-colors dark:bg-gray-600'></div>
+                <div className='w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-[#0a5ca8] dark:peer-checked:bg-[#28b7ff] transition-colors dark:bg-gray-600'></div>
                 <div className='absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5'></div>
               </div>
             </label>

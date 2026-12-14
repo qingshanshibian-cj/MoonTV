@@ -31,11 +31,14 @@ html.dark {
   --foreground-rgb: 229, 246, 255;
 }
 
-/* 修复深色模式滚动时底部露出浅色条 Bug：使用 min-height 而非固定 height: 100% */
+/* 修复深色模式底部露白与桌面端右侧滚轮无法上下滚动 Bug：
+   仅在 html 上使用 overflow-x: clip（不创建多余滚动容器），
+   避免 html 与 body 同时设置 overflow-x: hidden + overscroll-behavior: none
+   导致 body 变成独立滚动容器并阻断右侧内容滚轮向上传递 */
 html {
   min-height: 100%;
-  overflow-x: hidden;
-  overscroll-behavior: none;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
   background-color: #f7fafc;
 }
 
@@ -45,8 +48,8 @@ html.dark {
 
 body {
   min-height: 100dvh;
-  overflow-x: hidden;
-  overscroll-behavior: none;
+  overflow: visible;
+  overscroll-behavior: auto;
   font-family: Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC',
     sans-serif;
   color: rgb(var(--foreground-rgb));
